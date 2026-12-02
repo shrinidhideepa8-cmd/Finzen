@@ -1,0 +1,960 @@
+[
+ {
+  "id": "G000",
+  "size": 10,
+  "score": 0.961,
+  "density": 1.0,
+  "shared_device_links": 41,
+  "shared_ip_links": 45,
+  "young_share": 1.0,
+  "transactions": 62,
+  "amount": 479713.05,
+  "first_seen": "2026-08-12 05:02:00",
+  "last_seen": "2026-08-21 20:53:00",
+  "true_ring": "R12",
+  "true_type": "burst_ring",
+  "fraud_share": 0.742,
+  "nodes": [
+   {
+    "id": "AC869512",
+    "x": 0.63,
+    "y": 0.819
+   },
+   {
+    "id": "AC914856",
+    "x": 1.0,
+    "y": 0.44
+   },
+   {
+    "id": "AC607232",
+    "x": 0.671,
+    "y": 0.373
+   },
+   {
+    "id": "AC913351",
+    "x": 0.376,
+    "y": 0.191
+   },
+   {
+    "id": "AC859432",
+    "x": 0.264,
+    "y": 0.551
+   },
+   {
+    "id": "AC488215",
+    "x": 0.0,
+    "y": 0.229
+   },
+   {
+    "id": "AC332944",
+    "x": 0.605,
+    "y": 0.0
+   },
+   {
+    "id": "AC233434",
+    "x": 0.101,
+    "y": 0.859
+   },
+   {
+    "id": "AC700377",
+    "x": 0.426,
+    "y": 1.0
+   },
+   {
+    "id": "AC257427",
+    "x": 0.866,
+    "y": 0.82
+   }
+  ],
+  "edges": [
+   {
+    "a": "AC869512",
+    "b": "AC257427",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC869512",
+    "b": "AC332944",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC869512",
+    "b": "AC607232",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC869512",
+    "b": "AC700377",
+    "device": 2,
+    "ip": 1,
+    "merchant": 0
+   },
+   {
+    "a": "AC869512",
+    "b": "AC859432",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC869512",
+    "b": "AC913351",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC869512",
+    "b": "AC914856",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC869512",
+    "b": "AC233434",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC869512",
+    "b": "AC488215",
+    "device": 0,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC914856",
+    "b": "AC257427",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC914856",
+    "b": "AC332944",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC914856",
+    "b": "AC607232",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC914856",
+    "b": "AC700377",
+    "device": 2,
+    "ip": 1,
+    "merchant": 0
+   },
+   {
+    "a": "AC914856",
+    "b": "AC859432",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC914856",
+    "b": "AC913351",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC914856",
+    "b": "AC233434",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC914856",
+    "b": "AC488215",
+    "device": 0,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC607232",
+    "b": "AC233434",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC607232",
+    "b": "AC332944",
+    "device": 2,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC607232",
+    "b": "AC488215",
+    "device": 1,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC607232",
+    "b": "AC700377",
+    "device": 3,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC607232",
+    "b": "AC859432",
+    "device": 2,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC607232",
+    "b": "AC257427",
+    "device": 2,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC607232",
+    "b": "AC913351",
+    "device": 2,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC913351",
+    "b": "AC257427",
+    "device": 2,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC913351",
+    "b": "AC332944",
+    "device": 1,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC913351",
+    "b": "AC700377",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC913351",
+    "b": "AC859432",
+    "device": 1,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC913351",
+    "b": "AC233434",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC913351",
+    "b": "AC488215",
+    "device": 0,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC859432",
+    "b": "AC233434",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC859432",
+    "b": "AC332944",
+    "device": 2,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC859432",
+    "b": "AC488215",
+    "device": 1,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC859432",
+    "b": "AC700377",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC859432",
+    "b": "AC257427",
+    "device": 1,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC488215",
+    "b": "AC233434",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC488215",
+    "b": "AC332944",
+    "device": 1,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC488215",
+    "b": "AC700377",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC488215",
+    "b": "AC257427",
+    "device": 0,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC332944",
+    "b": "AC233434",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC332944",
+    "b": "AC700377",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC332944",
+    "b": "AC257427",
+    "device": 1,
+    "ip": 3,
+    "merchant": 0
+   },
+   {
+    "a": "AC233434",
+    "b": "AC700377",
+    "device": 2,
+    "ip": 1,
+    "merchant": 0
+   },
+   {
+    "a": "AC233434",
+    "b": "AC257427",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC700377",
+    "b": "AC257427",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   }
+  ]
+ },
+ {
+  "id": "G004",
+  "size": 8,
+  "score": 0.945,
+  "density": 1.0,
+  "shared_device_links": 28,
+  "shared_ip_links": 28,
+  "young_share": 1.0,
+  "transactions": 60,
+  "amount": 529660.53,
+  "first_seen": "2026-08-06 14:42:00",
+  "last_seen": "2026-08-16 00:36:00",
+  "true_ring": "R10",
+  "true_type": "burst_ring",
+  "fraud_share": 0.8,
+  "nodes": [
+   {
+    "id": "AC834207",
+    "x": 0.667,
+    "y": 1.0
+   },
+   {
+    "id": "AC241252",
+    "x": 0.0,
+    "y": 0.57
+   },
+   {
+    "id": "AC748649",
+    "x": 0.977,
+    "y": 0.743
+   },
+   {
+    "id": "AC985211",
+    "x": 0.645,
+    "y": 0.0
+   },
+   {
+    "id": "AC550813",
+    "x": 0.346,
+    "y": 0.839
+   },
+   {
+    "id": "AC810562",
+    "x": 0.281,
+    "y": 0.197
+   },
+   {
+    "id": "AC459548",
+    "x": 1.0,
+    "y": 0.291
+   },
+   {
+    "id": "AC228147",
+    "x": 0.625,
+    "y": 0.459
+   }
+  ],
+  "edges": [
+   {
+    "a": "AC834207",
+    "b": "AC228147",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC834207",
+    "b": "AC241252",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC834207",
+    "b": "AC459548",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC834207",
+    "b": "AC550813",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC834207",
+    "b": "AC748649",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC834207",
+    "b": "AC810562",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC834207",
+    "b": "AC985211",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC241252",
+    "b": "AC228147",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC241252",
+    "b": "AC459548",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC241252",
+    "b": "AC550813",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC241252",
+    "b": "AC748649",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC241252",
+    "b": "AC810562",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC241252",
+    "b": "AC985211",
+    "device": 1,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC748649",
+    "b": "AC228147",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC748649",
+    "b": "AC459548",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC748649",
+    "b": "AC550813",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC748649",
+    "b": "AC810562",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC748649",
+    "b": "AC985211",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC985211",
+    "b": "AC228147",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC985211",
+    "b": "AC459548",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC985211",
+    "b": "AC550813",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC985211",
+    "b": "AC810562",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC550813",
+    "b": "AC228147",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC550813",
+    "b": "AC459548",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC550813",
+    "b": "AC810562",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC810562",
+    "b": "AC228147",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC810562",
+    "b": "AC459548",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC459548",
+    "b": "AC228147",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   }
+  ]
+ },
+ {
+  "id": "G002",
+  "size": 5,
+  "score": 0.796,
+  "density": 1.0,
+  "shared_device_links": 10,
+  "shared_ip_links": 10,
+  "young_share": 0.0,
+  "transactions": 26,
+  "amount": 263919.85,
+  "first_seen": "2026-07-27 13:09:00",
+  "last_seen": "2026-07-31 01:06:00",
+  "true_ring": "R07",
+  "true_type": "burst_ring",
+  "fraud_share": 0.962,
+  "nodes": [
+   {
+    "id": "AC314250",
+    "x": 0.454,
+    "y": 1.0
+   },
+   {
+    "id": "AC447919",
+    "x": 0.875,
+    "y": 0.074
+   },
+   {
+    "id": "AC895801",
+    "x": 1.0,
+    "y": 0.666
+   },
+   {
+    "id": "AC414600",
+    "x": 0.227,
+    "y": 0.0
+   },
+   {
+    "id": "AC690997",
+    "x": 0.0,
+    "y": 0.568
+   }
+  ],
+  "edges": [
+   {
+    "a": "AC314250",
+    "b": "AC414600",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC314250",
+    "b": "AC447919",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC314250",
+    "b": "AC690997",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC314250",
+    "b": "AC895801",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC447919",
+    "b": "AC414600",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC447919",
+    "b": "AC690997",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC447919",
+    "b": "AC895801",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC895801",
+    "b": "AC414600",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC895801",
+    "b": "AC690997",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   },
+   {
+    "a": "AC414600",
+    "b": "AC690997",
+    "device": 2,
+    "ip": 2,
+    "merchant": 0
+   }
+  ]
+ },
+ {
+  "id": "G005",
+  "size": 7,
+  "score": 0.601,
+  "density": 1.0,
+  "shared_device_links": 0,
+  "shared_ip_links": 21,
+  "young_share": 0.0,
+  "transactions": 28,
+  "amount": 104565.2,
+  "first_seen": "2026-07-27 18:00:00",
+  "last_seen": "2026-08-07 13:51:10.344049",
+  "true_ring": "R08",
+  "true_type": "slow_ring",
+  "fraud_share": 0.964,
+  "nodes": [
+   {
+    "id": "AC940464",
+    "x": 0.405,
+    "y": 1.0
+   },
+   {
+    "id": "AC219962",
+    "x": 1.0,
+    "y": 0.513
+   },
+   {
+    "id": "AC421093",
+    "x": 0.876,
+    "y": 0.923
+   },
+   {
+    "id": "AC793092",
+    "x": 0.36,
+    "y": 0.0
+   },
+   {
+    "id": "AC658340",
+    "x": 0.06,
+    "y": 0.323
+   },
+   {
+    "id": "AC364630",
+    "x": 0.0,
+    "y": 0.758
+   },
+   {
+    "id": "AC609990",
+    "x": 0.853,
+    "y": 0.102
+   }
+  ],
+  "edges": [
+   {
+    "a": "AC940464",
+    "b": "AC219962",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC940464",
+    "b": "AC364630",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC940464",
+    "b": "AC421093",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC940464",
+    "b": "AC609990",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC940464",
+    "b": "AC658340",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC940464",
+    "b": "AC793092",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC219962",
+    "b": "AC364630",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC219962",
+    "b": "AC421093",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC219962",
+    "b": "AC609990",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC219962",
+    "b": "AC658340",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC219962",
+    "b": "AC793092",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC421093",
+    "b": "AC364630",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC421093",
+    "b": "AC609990",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC421093",
+    "b": "AC658340",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC421093",
+    "b": "AC793092",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC793092",
+    "b": "AC364630",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC793092",
+    "b": "AC609990",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC793092",
+    "b": "AC658340",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC658340",
+    "b": "AC364630",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC658340",
+    "b": "AC609990",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   },
+   {
+    "a": "AC364630",
+    "b": "AC609990",
+    "device": 0,
+    "ip": 1,
+    "merchant": 1
+   }
+  ]
+ }
+]

@@ -1,0 +1,144 @@
+{
+  "dataset": {
+    "transactions": 51949,
+    "fraud_rate": 0.0256,
+    "accounts": 2507,
+    "weeks": 12,
+    "by_scenario": {
+      "card_testing": 547,
+      "burst_ring": 360,
+      "account_takeover": 239,
+      "slow_ring": 118,
+      "sim_swap": 68
+    },
+    "split": {
+      "train": "weeks 1-6",
+      "validation": "weeks 7-8",
+      "test": "weeks 9-12"
+    },
+    "test_transactions": 17425,
+    "test_fraud": 566
+  },
+  "random_split": {
+    "roc_auc": 0.9999,
+    "pr_auc": 0.996,
+    "recall": 0.955,
+    "precision": 0.9896,
+    "note": "shuffled 70/30 split: test rows sit between training rows in time"
+  },
+  "time_split": {
+    "roc_auc": 0.9262,
+    "pr_auc": 0.8344,
+    "recall": 0.7032,
+    "precision": 1.0,
+    "note": "train weeks 1-8, test weeks 9-12 (includes two new tactics)",
+    "recall_known_tactics": 0.974,
+    "recall_new_tactics": 0.151
+  },
+  "per_scenario": {
+    "account_takeover": {
+      "transactions": 98,
+      "recall": 0.898,
+      "new_tactic": false
+    },
+    "burst_ring": {
+      "transactions": 119,
+      "recall": 1.0,
+      "new_tactic": false
+    },
+    "card_testing": {
+      "transactions": 163,
+      "recall": 1.0,
+      "new_tactic": false
+    },
+    "sim_swap": {
+      "transactions": 68,
+      "recall": 0.412,
+      "new_tactic": true
+    },
+    "slow_ring": {
+      "transactions": 118,
+      "recall": 0.0,
+      "new_tactic": true
+    }
+  },
+  "anomaly_weight": 0.0,
+  "money": {
+    "review_cost": 150.0,
+    "friction_cost": 100.0,
+    "chosen_threshold": 0.4,
+    "at_chosen": {
+      "threshold": 0.4,
+      "alerts": 398,
+      "true_alerts": 398,
+      "false_alerts": 0,
+      "missed": 168,
+      "stopped_amount": 3504904.48,
+      "missed_amount": 1063930.98,
+      "review_cost": 59700.0,
+      "net_saving": 3445204.48,
+      "recall": 0.7031802120141343,
+      "precision": 1.0
+    },
+    "at_0_5": {
+      "threshold": 0.5,
+      "alerts": 356,
+      "true_alerts": 356,
+      "false_alerts": 0,
+      "missed": 210,
+      "stopped_amount": 2778166.79,
+      "missed_amount": 1790668.67,
+      "review_cost": 53400.0,
+      "net_saving": 2724766.79,
+      "recall": 0.6289752650176679,
+      "precision": 1.0
+    },
+    "no_model_loss": 4568835.46,
+    "test_days": 28
+  },
+  "rings": {
+    "true_rings": 7,
+    "caught": 4,
+    "flagged_groups": 4,
+    "false_groups": 0,
+    "threshold": 0.59,
+    "fraud_tx_missed_by_model": 168,
+    "rescued_by_rings": 27,
+    "rescued_amount": 103806.05,
+    "by_type": {
+      "burst_ring": {
+        "rings": 3,
+        "caught": 3
+      },
+      "slow_ring": {
+        "rings": 4,
+        "caught": 1
+      }
+    }
+  },
+  "feature_importance": {
+    "secs_since_last": 0.1928,
+    "tx_last_1h": 0.1369,
+    "amount_last_1h": 0.1267,
+    "amount_log": 0.0935,
+    "tx_last_24h": 0.0801,
+    "new_device": 0.0526,
+    "device_accounts_7d": 0.0498,
+    "amount_vs_usual": 0.0497,
+    "is_transfer": 0.0418,
+    "new_ip": 0.0387,
+    "hour": 0.0227,
+    "account_age_days": 0.0226,
+    "amount_z": 0.0153,
+    "ip_accounts_7d": 0.0147,
+    "is_night": 0.0132,
+    "merchant_accounts_7d": 0.0112,
+    "account_tx_count": 0.0106,
+    "merchant_age_days": 0.0102,
+    "channel_card": 0.0065,
+    "channel_netbanking": 0.0051,
+    "new_merchant": 0.003,
+    "new_city": 0.0023
+  },
+  "train_seconds": 27.5
+}
