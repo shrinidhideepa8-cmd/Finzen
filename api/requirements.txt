@@ -1,0 +1,8 @@
+# pinned to the versions that trained artifacts/model.joblib
+fastapi==0.165.2
+uvicorn[standard]==0.54.0
+pandas==3.0.5
+numpy==2.5.3
+scikit-learn==1.9.1
+networkx==3.7
+joblib==1.6.0
