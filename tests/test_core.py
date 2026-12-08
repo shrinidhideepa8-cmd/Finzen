@@ -86,3 +86,55 @@ def test_ring_detection_finds_a_planted_ring():
     comms = rings.detect_communities(G)
     assert any({f"R{i}" for i in range(6)} == c for c in comms)
     assert not any(any(a.startswith("H") for a in c) for c in comms)
+
+
+# ---------------------------------------------------------------- v3
+from finguard import drift
+from finguard import model as fm
+from finguard.generator import known_labels
+
+
+def test_reports_arrive_late_and_imperfectly(small):
+    rep = small[small.reported_at.notna()]
+    assert (rep.reported_at > rep.timestamp).all()                 # never before the payment
+    fraud = small[small.is_fraud == 1]
+    assert 0.8 < fraud.reported_at.notna().mean() < 0.98          # some fraud never reported
+    assert (small.reported_at.notna() & small.is_fraud.eq(0)).any()  # some genuine payments disputed
+    cut = small.timestamp.quantile(0.5)
+    known = known_labels(small, cut)
+    assert known[small.timestamp >= cut].sum() == 0                # nothing known about the future
+
+
+def test_lookalikes_are_genuine(small):
+    la = small[small.lookalike != "none"]
+    assert len(la) and la.is_fraud.eq(0).all()
+
+
+def test_conformal_quantile_covers():
+    rng = np.random.default_rng(0)
+    cal, new = rng.random(2000), rng.random(20000)
+    q = fm.conformal_quantile(cal, 0.1)
+    assert 0.88 < (new <= q).mean() < 0.93
+
+
+def test_bands_are_three_way():
+    m = fm.FraudModel(forest=None, fraud_line=0.6, genuine_line=0.1)
+    assert list(m.band([0.05, 0.3, 0.9])) == ["genuine", "unsure", "fraud"]
+    overlap = fm.FraudModel(forest=None, fraud_line=0.1, genuine_line=0.3)
+    assert list(overlap.band([0.2])) == ["unsure"]                 # fits both classes
+
+
+def test_ring_stream_only_uses_the_past(small):
+    risk = pd.Series(0.0, index=small.index)
+    start = small.timestamp.min() + pd.Timedelta(days=20)
+    runs = rings.stream(small, risk, start, start + pd.Timedelta(days=1), every_hours=12)
+    for run in runs:
+        assert small.loc[run["part_index"]].timestamp.max() < run["at"]
+
+
+def test_drift_alarm_fires_only_on_a_jump():
+    X = pd.DataFrame(np.random.default_rng(1).random((200, len(FEATURES))), columns=FEATURES)
+    calm = pd.DataFrame({"account_id": ["a"] * 14, "day": pd.date_range("2026-01-01", periods=14)})
+    mon = drift.fit(X, calm, 14)                                   # one missed case a day
+    assert not mon.status(8)["alarm"]
+    assert mon.status(25)["alarm"]

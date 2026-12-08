@@ -41,6 +41,47 @@ def test_what_if_reacts_to_risky_inputs(client):
     assert client.post("/api/whatif", json={"amount": -5}).status_code == 422
 
 
+def test_live_feed_uses_weekly_models_and_bands(client):
+    from api.main import feed
+    assert len(feed.models) == 4
+    ev = feed.score(feed.stream.iloc[0].to_dict())
+    assert ev["band"] in {"fraud", "genuine", "unsure"}
+    assert feed.snapshot()["model"]["trained_until"]
+
+
+def test_ring_flags_wait_for_detection(client):
+    import pandas as pd
+    from api.main import feed
+    ts = pd.to_datetime(feed.stream.timestamp)
+    before, after = None, None
+    for acc, (_, when) in feed.ring_of.items():
+        rows = feed.stream[(feed.stream.account_id == acc)]
+        t = ts[rows.index]
+        if before is None and (t < pd.Timestamp(when)).any():
+            before = rows[t < pd.Timestamp(when)].iloc[0].to_dict()
+        if after is None and (t >= pd.Timestamp(when)).any():
+            after = rows[t >= pd.Timestamp(when)].iloc[0].to_dict()
+    assert before is not None and after is not None
+    assert feed.score(before)["ring"] is None
+    assert feed.score(after)["ring"] is not None
+
+
+def test_learning_endpoint(client):
+    r = client.get("/api/learning").json()
+    assert len(r["weekly"]) == 4 and r["drift_days"]
+    assert r["label_maturity"]["chosen"] in (1, 2)
+
+
+def test_what_if_is_rate_limited(client):
+    from api import main
+    old, main.RATE_LIMIT = main.RATE_LIMIT, 3
+    main._hits.clear()
+    codes = [client.post("/api/whatif", json={"amount": 500}).status_code for _ in range(5)]
+    main.RATE_LIMIT = old
+    main._hits.clear()
+    assert codes[:3] == [200] * 3 and codes[-1] == 429
+
+
 def test_scores_match_report(client):
     s = client.get("/api/scores").json()
     r = client.get("/api/report").json()
