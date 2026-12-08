@@ -11,6 +11,14 @@ Design rules that keep the benchmark honest:
 3. Fraud tactics change over time. Two tactics appear only in weeks 9-12, so a
    model trained on earlier weeks meets them for the first time in testing,
    just as a real system would.
+4. Genuine customers sometimes look exactly like fraud: travellers on a new
+   network in a new city, payday rent transfers, a new phone, late-night
+   gaming top-ups, and student hostels where brand-new accounts share one
+   Wi-Fi and one canteen. These are the false alarms a real bank deals with.
+5. A bank learns about fraud late. Each fraud payment gets a `reported_at`
+   time days or weeks later, some fraud is never reported, and a few genuine
+   payments are wrongly disputed as fraud. Training may only use reports that
+   had arrived by then; scoring always uses the true label.
 
 No real people, cards or bank data are used.
 """
@@ -34,7 +42,12 @@ CHANNELS = ["upi", "card", "netbanking", "atm"]
 COLUMNS = [
     "transaction_id", "timestamp", "account_id", "device_id", "ip_address", "merchant_id",
     "merchant_category", "amount", "channel", "transaction_type", "city", "is_fraud", "scenario", "ring_id",
+    "lookalike",
 ]
+
+REPORT_RATE = 0.92          # share of fraud that the victim eventually reports
+REPORT_MEDIAN_DAYS = 6.0    # typical delay between a fraud payment and its report
+FALSE_DISPUTE_RATE = 0.001  # genuine payments wrongly disputed as fraud
 
 
 @dataclass
@@ -120,7 +133,7 @@ class Generator:
             "opened": opened or START - dt.timedelta(days=int(r.integers(30, 900))),
         }
 
-    def _add(self, ts, acc, device, ip, merchant_idx, amount, channel, tx_type, city, scenario="none", ring=None):
+    def _add(self, ts, acc, device, ip, merchant_idx, amount, channel, tx_type, city, scenario="none", ring=None, lookalike="none"):
         self.tx_counter += 1
         mid, cat = self.merchants[merchant_idx]
         self.rows.append({
@@ -138,6 +151,7 @@ class Generator:
             "is_fraud": int(scenario != "none"),
             "scenario": scenario,
             "ring_id": ring,
+            "lookalike": lookalike,
         })
 
     # ------------------------------------------------------------------ legit
@@ -162,6 +176,75 @@ class Generator:
             for _ in range(n):
                 day = START + dt.timedelta(days=int(r.integers(0, WEEKS * 7)))
                 self._legit_tx(acc, _daytime(r, day))
+
+    # ------------------------------------------------------------ look-alikes
+    def _random_customer(self):
+        return self.accounts[int(self.rng.integers(0, self.cfg.n_accounts))]
+
+    def traveller(self, week):
+        """Genuine: on holiday, new network, new city (sometimes abroad), bigger spends."""
+        r = self.rng
+        acc = self._random_customer()
+        t = self._rand_time_in_week(week)
+        ip, city = _ip(r), str(r.choice(CITIES + FOREIGN))
+        for _ in range(int(r.integers(2, 6))):
+            t += dt.timedelta(hours=float(r.uniform(0.3, 20)))
+            self._add(t, acc, acc["devices"][0], ip, self._popular(), acc["level"] * r.uniform(1.5, 6),
+                      str(r.choice(["card", "upi"])), "purchase", city, lookalike="traveller")
+
+    def payday(self, week):
+        """Genuine: rent or family transfer at the start of the month, far above usual."""
+        r = self.rng
+        acc = self._random_customer()
+        day = self._week_start(week) + dt.timedelta(days=int(r.integers(0, 3)))
+        t = _daytime(r, day)
+        for _ in range(int(r.integers(1, 3))):
+            t += dt.timedelta(minutes=int(r.integers(1, 30)))
+            self._add(t, acc, acc["devices"][0], acc["ips"][0], self._popular(), acc["level"] * r.uniform(5, 14),
+                      str(r.choice(["upi", "netbanking"])), "transfer", acc["city"], lookalike="payday")
+
+    def new_phone(self, week):
+        """Genuine: a customer upgrades their phone and carries on as normal."""
+        r = self.rng
+        acc = self._random_customer()
+        dev = self.dev_ids.take()
+        acc["devices"].insert(0, dev)
+        t = self._rand_time_in_week(week)
+        for _ in range(int(r.integers(2, 5))):
+            t += dt.timedelta(hours=float(r.uniform(0.2, 30)))
+            self._add(t, acc, dev, acc["ips"][0], int(r.choice(acc["favs"])), r.lognormal(np.log(acc["level"]), 0.8),
+                      "upi", "purchase", acc["city"], lookalike="new_phone")
+
+    def night_gamer(self, week):
+        """Genuine: a burst of small top-ups late at night, like card testing."""
+        r = self.rng
+        acc = self._random_customer()
+        t = self._rand_time_in_week(week, night=True)
+        m = int(r.choice(acc["favs"]))
+        for _ in range(int(r.integers(4, 10))):
+            t += dt.timedelta(seconds=int(r.integers(30, 600)))
+            self._add(t, acc, acc["devices"][0], acc["ips"][0], m, r.uniform(10, 200),
+                      str(r.choice(["card", "upi"])), "purchase", acc["city"], lookalike="night_gamer")
+
+    def hostel(self, week):
+        """Genuine but ring-shaped: new student accounts opened together share the
+        hostel Wi-Fi and pay the same small canteen over many days."""
+        r = self.rng
+        t0 = self._week_start(week) + dt.timedelta(days=int(r.integers(0, 4)))
+        students = [self._new_customer(opened=t0 - dt.timedelta(days=int(r.integers(3, 25)))) for _ in range(int(r.integers(5, 11)))]
+        self.accounts.extend(students)
+        wifi = _ip(r)
+        mid = self.mer_ids.take()
+        self.merchants.append((mid, "dining"))
+        canteen = len(self.merchants) - 1
+        for s in students:
+            s["level"] = float(r.choice([150, 300, 600]))
+            for _ in range(int(r.integers(4, 9))):
+                t = _daytime(r, t0 + dt.timedelta(days=int(r.integers(0, 12))))
+                shared = r.random() < 0.7
+                self._add(t, s, s["devices"][0], wifi if shared else s["ips"][0],
+                          canteen if r.random() < 0.6 else self._popular(), s["level"] * r.uniform(0.3, 2),
+                          "upi", "purchase", s["city"], lookalike="hostel")
 
     # ------------------------------------------------------------------ fraud
     def _week_start(self, week: int) -> dt.datetime:
@@ -259,6 +342,16 @@ class Generator:
         r = self.rng
         self._legit()
         for week in range(1, WEEKS + 1):
+            for _ in range(int(r.integers(6, 12))):
+                self.traveller(week)
+            for _ in range(int(r.integers(8, 14))):
+                self.payday(week)
+            for _ in range(int(r.integers(8, 14))):
+                self.new_phone(week)
+            for _ in range(int(r.integers(4, 9))):
+                self.night_gamer(week)
+            if r.random() < 0.5:
+                self.hostel(week)
             for _ in range(int(r.integers(4, 8))):
                 self.account_takeover(week)
             for _ in range(int(r.integers(3, 6))):
@@ -277,14 +370,27 @@ class Generator:
         # number transactions by time, so an ID never hints at how a row was generated
         df["transaction_id"] = [f"TX{i:07d}" for i in range(1, len(df) + 1)]
         df["week"] = ((df.timestamp - pd.Timestamp(START)).dt.days // 7 + 1).astype(int)
+        df["reported_at"] = self._reports(df)
         return df
+
+    def _reports(self, df: pd.DataFrame) -> pd.Series:
+        """When (if ever) the bank hears that a payment was fraud."""
+        r = np.random.default_rng(self.cfg.seed + 1)
+        n = len(df)
+        delay_days = np.clip(r.lognormal(np.log(REPORT_MEDIAN_DAYS), 0.8, n), 0.5, 60)
+        fraud = df.is_fraud.to_numpy() == 1
+        reported = fraud & (r.random(n) < REPORT_RATE)
+        # a few genuine, larger payments get disputed anyway ("I didn't buy that")
+        big = df.amount.to_numpy() > np.quantile(df.amount, 0.6)
+        disputed = ~fraud & big & (r.random(n) < FALSE_DISPUTE_RATE / 0.4)
+        when = df.timestamp + pd.to_timedelta(delay_days, unit="D")
+        return when.where(reported | disputed)
 
 
 def generate(cfg: Config = Config()) -> pd.DataFrame:
     return Generator(cfg).generate()
 
 
-def account_opened_dates(cfg: Config = Config()) -> dict:
-    g = Generator(cfg)
-    g.generate()
-    return {a["id"]: a["opened"] for a in g.accounts}
+def known_labels(df: pd.DataFrame, at) -> pd.Series:
+    """The labels a bank would have at time `at`: 1 only if a report had arrived."""
+    return (df.reported_at.notna() & (df.reported_at < pd.Timestamp(at))).astype(int)
