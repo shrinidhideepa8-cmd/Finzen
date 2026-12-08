@@ -1,79 +1,109 @@
 # FinGuard
 
-FinGuard watches a stream of UPI, card and net-banking payments and decides, one payment at a time, which ones to hold for review. It also looks for groups of accounts working together, which no single payment would give away.
+FinGuard watches a stream of UPI, card and net-banking payments and decides, one payment at a time, which ones to hold for review. It retrains every week from the fraud reports that have arrived, warns when fraud starts slipping past it, and looks for groups of accounts working together.
 
 **Live demo:** _link added after deploy_
 
-The demo replays four weeks of payments the model has never seen through the same code that would run in production. You can watch payments get held as they arrive, open any held payment to see why, explore the fraud rings it found, and move the alert line to see what it does to the money.
+The demo replays four weeks of payments the model has never seen. Each week uses the model that would have been live that week. You can:
+- watch payments get held as they arrive, and see how sure the model is about each one;
+- follow the drift alarm as a new kind of fraud appears;
+- explore fraud rings as they looked when they were flagged;
+- move the alert line and see what it does to the money.
 
 > Everything here is synthetic. No real people, cards or bank accounts.
 
-## Why I rebuilt it
+## The problem with most fraud demos
 
-The first version of this project reported a ROC-AUC of 0.999. That number was mostly a mistake on my part:
+The first version of this project scored a ROC-AUC of 0.999. That came from mistakes, and most fraud-detection demos make the same ones:
 
-- fraud-ring accounts had IDs starting with `AR`, their devices `DR` and their IPs `10.x`, so the ID alone gave the answer away;
-- one feature was the account's own past fraud labels, which a bank does not have at payment time (fraud is confirmed days later);
-- the graph features counted links across the whole dataset, so a payment could "see" payments from the future;
-- the test set was a random shuffle, so every fraud campaign appeared in both training and test.
+1. **Leaky IDs.** Fraud accounts had different ID formats, so the ID alone gave the answer away.
+2. **Labels known instantly.** The model learned from fraud labels at the moment of payment. A real bank hears about fraud days later, and some is never reported.
+3. **Graph features from the future.** They were computed over the whole dataset, so a payment could "see" later payments.
+4. **A shuffled test.** Every fraud campaign appeared in both training and test.
+5. **No genuine customers who look suspicious,** so the model never had a false alarm. That isn't how real banks work.
 
-This version fixes all four and measures the model the way it would be used: train on earlier weeks, test once on later weeks.
+This version fixes all five. It is then measured the way it would be used: settings are chosen on weeks 7–8, and it is tested once on weeks 9–12, which contain two fraud tactics it has never seen.
 
-## What it does
+## What is new
 
-| | |
-| --- | --- |
-| **Honest testing** | Trained on weeks 1–8, tested on weeks 9–12. Weeks 9–12 contain two fraud tactics that never appear in training (SIM swap and slow mule rings), so the test shows how the model copes with something new. |
-| **Live stream** | A FastAPI background task scores the test weeks one payment at a time and pushes each decision to the browser over Server-Sent Events. Features are computed with the same online code used in training, so training and serving cannot drift apart. |
-| **Fraud-ring detection** | Accounts are linked when they share a device, a network or a rarely used merchant. Louvain community detection finds tight groups, and each group gets a score from how dense, how new and how risky it is. |
-| **Money-based alert line** | Instead of the textbook 0.5, the threshold is picked to save the most rupees after counting analyst review (₹150 per alert) and the cost of delaying a genuine customer (₹100). |
-| **Plain-English reasons** | Every held payment comes with up to three reasons, such as "₹19,344 already spent in the last hour", compared against what normal payments look like. |
-
-## Results (weeks 9–12, measured once)
-
-| | Shuffled test | Future weeks |
+| | What it does | Why it matters |
 | --- | --- | --- |
-| ROC-AUC | 0.9999 | **0.926** |
-| PR-AUC | 0.996 | **0.834** |
-| Fraud caught | 95.5% | **70.3%** |
-| Held payments that were fraud | 99.0% | **100%** |
+| **Delayed, imperfect labels** | Fraud is reported a median of 6 days late, 9% is never reported, and some genuine payments are wrongly disputed. Training only uses reports that had arrived. | This is the situation real fraud teams work in, and it changes which methods work. |
+| **Label maturity window** | The newest week is left out of training, because most of its fraud isn't reported yet. | On validation weeks, training on everything caught 63% of fraud. Holding one week back caught 97%. |
+| **Weekly retraining** | Each Monday the model relearns from the reports that have come in. | New-tactic fraud caught: 28% on average, against 12% for a model frozen at week 9. |
+| **Conformal confidence bands** | Every payment is marked fraud-like, normal or unsure, with a 90% promise calibrated on the held-back week. | The promise held for known fraud (99%) and broke for new tactics (59%). The page shows both. |
+| **Drift alarm** | Watches fraud reports for payments the model let through and runs a Poisson test against a calm week. It also says which features changed. | It went off 3 days after the first new-tactic fraud and pointed at brand-new merchants and young accounts, which is how slow rings work. |
+| **Past-only ring detection** | Every 6 hours it builds an account graph from the previous 14 days and finds communities (Louvain, with oversized groups split again). Groups are scored on shared devices, shared networks, how new the accounts are, payment risk, and money funnelled into a merchant only they pay. | All test rings were caught while active, in every dataset. It never uses hindsight. |
+| **Money-based alert line** | The hold threshold maximises rupees saved after ₹150 per review and ₹100 per delayed genuine customer. | Accuracy isn't what a bank optimises. |
+| **Five datasets** | The whole pipeline is rerun on five differently generated datasets. | Results are reported as averages and ranges, not one lucky run. |
 
-- Known tactics: 97.4% caught. New tactics: **15.1%**. SIM swap 41%, slow rings 0%. That gap is the honest headline: a supervised model cannot recognise what it has never seen.
-- Alert line chosen on validation weeks: **0.40**. It saved **₹34.5 lakh** net in the test weeks, against ₹27.2 lakh at 0.5. With no model, the loss would have been ₹45.7 lakh.
-- Ring detection flagged **4 of 7** real rings with **no false groups**: all 3 burst rings, but only 1 of 4 slow rings. It also caught 27 fraud payments (₹1.04 lakh) that the transaction model had missed.
+## Results
 
-### What doesn't work yet
+### Averages over five datasets (weeks 9–12, measured once)
 
-The slow rings share a public network with many genuine customers, so Louvain merges them into large groups of 48 and 75 accounts, which score too low to flag. I chose the community method on validation data and did not tune it on the test weeks. Better options would be time-windowed graphs, or weighting links by how unusual they are. That is the next thing I would try.
+| Measure | Average | Range |
+| --- | --- | --- |
+| ROC-AUC (shuffled test, the misleading way) | 0.9996 | 0.999 – 1.000 |
+| ROC-AUC (future weeks, the honest way) | **0.938** | 0.893 – 0.976 |
+| Fraud caught | **71%** | 65 – 80% |
+| Held payments that were fraud | **96%** | 95 – 97% |
+| New-tactic fraud caught, frozen model | 12% | 5 – 22% |
+| New-tactic fraud caught, retrained weekly | **28%** | 17 – 43% |
+| Known fraud inside the "fraud-like" band (promise: 90%) | 99% | 98 – 100% |
+| New-tactic fraud inside the "fraud-like" band (promise: 90%) | 59% | 42 – 65% |
+| Rings caught while active | **100%** | 100% |
+| False ring groups | 1.0 | 0 – 2 |
+| Net saved in four weeks | **₹28.2 lakh** | ₹22.4 – 35.2 lakh |
+| Extra saved by the money-based line vs 0.5 | ₹3.2 lakh | −₹0.8 – 5.6 lakh |
+| Drift false-alarm days in 14 calm days | 2.6 | 0 – 9 |
+
+### The demo dataset (the best of the five)
+
+- **Model:** 80% of fraud caught, 96% of holds were fraud, about 0.7 genuine payments held a day. The most common false alarm is a large payday transfer (19% of them are held).
+- **Retraining:** new-tactic fraud caught rose from 29% in week 9 to 79% in week 12. A model frozen at week 9 stayed between 12% and 29%.
+- **Rings:** 8 of 8 caught with no false groups.
+  - Burst rings were flagged 5–21 hours after their first fraud payment, by which time each burst was already over.
+  - Slow rings were flagged after 1.5–5 days, while still active. That let FinGuard catch 73 later fraud payments (₹2.6 lakh) the payment model alone would have allowed.
+- **Drift alarm:** on 3 days after the first new-tactic fraud. It stays on, because slow rings keep getting past the payment model.
+
+## What still doesn't work
+
+- **Slow rings get past the payment model.** Each payment looks normal. Ring detection catches the group, but only after a day or more.
+- **Burst rings are flagged after the burst.** Ring detection runs every 6 hours and a burst lasts about 5. That helps investigators, but doesn't stop those payments.
+- **The drift alarm can be noisy.** On one of the five datasets it raised 9 false alarm days in 14. Its normal level is learned from a single week, which is too little.
+- **The confidence promise breaks under drift.** This is expected for conformal prediction, and it is why the drift alarm exists. It is still a limit.
+- **The money-based line isn't always better than 0.5.** On one dataset it saved ₹0.8 lakh less. Validation weeks don't always look like test weeks.
+- **It's all synthetic.** The data comes from a generator I wrote, so the model learns that generator's world. Real fraud is messier.
 
 ## How it is built
 
 ```
-synthetic payments (12 weeks)          finguard/generator.py
+synthetic payments + late fraud reports        finguard/generator.py
         │
-online features, one payment at a time finguard/features.py
-        │                       │
-random forest + isolation forest      account graph + Louvain
-finguard/model.py                     finguard/rings.py
-        │                       │
-alert line from costs                 ring scores
-finguard/costs.py                     │
-        └──────────┬────────────┘
-                   │
-        FastAPI + Server-Sent Events  api/main.py
-                   │
-          React dashboard             web/
+online features, one payment at a time         finguard/features.py
+        │                           │
+random forest, weekly retrain,      account graph every 6 h,
+held-back week → conformal bands    Louvain + split, group score
+finguard/model.py                   finguard/rings.py
+        │                           │
+missed-report drift alarm           money-based hold line
+finguard/drift.py                   finguard/costs.py
+        └─────────────┬─────────────┘
+                      │
+        FastAPI + Server-Sent Events                api/main.py
+                      │
+              React dashboard                       web/
 ```
 
 ```
 fin-guard-ai/
-├── finguard/     core library: data, features, model, rings, costs, reasons
-├── pipeline/     training run that writes everything in artifacts/
-├── artifacts/    trained model, test stream and report (committed so the API starts without training)
-├── api/          FastAPI service: live feed, rings, report, what-if
+├── finguard/     core library: data, features, model, rings, drift, costs, reasons
+├── pipeline/     the training run that writes artifacts/ and the five-dataset summary
+├── artifacts/    trained weekly models, test stream and report (committed so the API starts without training)
+├── api/          FastAPI service: live feed, rings, report, learning, what-if
 ├── web/          React + Vite dashboard
-├── tests/        unit and API tests
-└── docs/         design notes
+├── tests/        Python tests (pytest) and web tests (vitest, in web/)
+└── docs/         design notes: the reasoning behind each choice
 ```
 
 ## Run it locally
@@ -94,33 +124,34 @@ cp .env.example .env               # points the dashboard at localhost:8000
 npm run dev
 ```
 
-To regenerate the data and retrain from scratch (about 30 seconds):
+To regenerate everything (about 4 minutes per dataset; `--quick` runs one):
 
 ```bash
-python -m pipeline.train
+python -m pipeline.train --quick
 ```
 
 To run the tests:
 
 ```bash
 FEED_INTERVAL_SECONDS=0.01 python -m pytest -q tests
+cd web && npm test
 ```
 
 ## API
 
 | Endpoint | What it returns |
 | --- | --- |
-| `GET /api/feed` | Server-Sent Events: each scored payment plus running totals |
-| `GET /api/stats` | Running totals for the live replay |
+| `GET /api/feed` | Server-Sent Events: each scored payment (risk, band, reasons, ring) plus running totals, the model in use and the drift state |
+| `GET /api/learning` | Weekly retraining, label maturity, confidence bands, drift days, five-dataset summary |
 | `GET /api/report` | All test-week metrics |
-| `GET /api/scores` | Risk score, label and amount for every test payment (used by the alert-line page) |
-| `GET /api/rings` | Flagged groups |
-| `GET /api/rings/{id}` | One group with its network layout and payments |
-| `POST /api/whatif` | Score a payment you describe |
+| `GET /api/scores` | Risk, label and amount for every test payment (used by the alert-line page) |
+| `GET /api/rings` | Flagged groups with the time they were flagged |
+| `GET /api/rings/{id}` | One group with its network and payments |
+| `POST /api/whatif` | Score a payment you describe (30 a minute per visitor) |
 
 ## Deploying
 
-`render.yaml` deploys both parts to Render's free tier: a Python web service for the API and a static site for the dashboard. Each one is given the other's address automatically. The free API sleeps after 15 minutes without traffic, so the first visit can take about a minute while it wakes up; the dashboard shows a notice while it waits.
+`render.yaml` deploys both parts to Render's free tier: a Python web service for the API and a static site for the dashboard. Each one is given the other's address automatically. The free API sleeps after 15 minutes without traffic, so the first visit can take about a minute; the dashboard shows a notice while it wakes up.
 
 ## License
 
