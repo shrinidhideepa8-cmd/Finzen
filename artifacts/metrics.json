@@ -1,144 +1,409 @@
 {
+  "seed": 42,
   "dataset": {
-    "transactions": 51949,
-    "fraud_rate": 0.0256,
-    "accounts": 2507,
+    "transactions": 53620,
+    "fraud_rate": 0.0258,
+    "accounts": 2550,
     "weeks": 12,
     "by_scenario": {
-      "card_testing": 547,
-      "burst_ring": 360,
-      "account_takeover": 239,
-      "slow_ring": 118,
-      "sim_swap": 68
+      "card_testing": 567,
+      "burst_ring": 358,
+      "account_takeover": 230,
+      "slow_ring": 136,
+      "sim_swap": 91
     },
+    "lookalikes": {
+      "night_gamer": 498,
+      "new_phone": 374,
+      "traveller": 321,
+      "hostel": 234,
+      "payday": 195
+    },
+    "reported_share": 0.911,
+    "false_disputes": 61,
+    "median_report_days": 6.1,
     "split": {
       "train": "weeks 1-6",
       "validation": "weeks 7-8",
       "test": "weeks 9-12"
     },
-    "test_transactions": 17425,
-    "test_fraud": 566
+    "test_transactions": 18053,
+    "test_fraud": 662
   },
   "random_split": {
-    "roc_auc": 0.9999,
-    "pr_auc": 0.996,
-    "recall": 0.955,
-    "precision": 0.9896,
-    "note": "shuffled 70/30 split: test rows sit between training rows in time"
+    "roc_auc": 0.9998,
+    "pr_auc": 0.9915,
+    "recall": 0.9542,
+    "precision": 0.9659
   },
   "time_split": {
-    "roc_auc": 0.9262,
-    "pr_auc": 0.8344,
-    "recall": 0.7032,
-    "precision": 1.0,
-    "note": "train weeks 1-8, test weeks 9-12 (includes two new tactics)",
-    "recall_known_tactics": 0.974,
-    "recall_new_tactics": 0.151
+    "roc_auc": 0.9602,
+    "pr_auc": 0.8891,
+    "recall": 0.8021,
+    "precision": 0.9637,
+    "recall_known_tactics": 0.998,
+    "recall_new_tactics": 0.427,
+    "false_alerts_per_day": 0.71
+  },
+  "static_split": {
+    "roc_auc": 0.9504,
+    "pr_auc": 0.8267,
+    "recall": 0.7311,
+    "precision": 0.9546,
+    "recall_known_tactics": 1.0,
+    "recall_new_tactics": 0.216,
+    "false_alerts_per_day": 0.82
   },
   "per_scenario": {
     "account_takeover": {
-      "transactions": 98,
-      "recall": 0.898,
+      "transactions": 70,
+      "recall": 0.986,
       "new_tactic": false
     },
     "burst_ring": {
-      "transactions": 119,
+      "transactions": 167,
       "recall": 1.0,
       "new_tactic": false
     },
     "card_testing": {
-      "transactions": 163,
+      "transactions": 198,
       "recall": 1.0,
       "new_tactic": false
     },
     "sim_swap": {
-      "transactions": 68,
-      "recall": 0.412,
+      "transactions": 91,
+      "recall": 0.769,
       "new_tactic": true
     },
     "slow_ring": {
-      "transactions": 118,
-      "recall": 0.0,
+      "transactions": 136,
+      "recall": 0.199,
       "new_tactic": true
     }
   },
-  "anomaly_weight": 0.0,
-  "money": {
-    "review_cost": 150.0,
-    "friction_cost": 100.0,
-    "chosen_threshold": 0.4,
-    "at_chosen": {
-      "threshold": 0.4,
-      "alerts": 398,
-      "true_alerts": 398,
-      "false_alerts": 0,
-      "missed": 168,
-      "stopped_amount": 3504904.48,
-      "missed_amount": 1063930.98,
-      "review_cost": 59700.0,
-      "net_saving": 3445204.48,
-      "recall": 0.7031802120141343,
-      "precision": 1.0
+  "lookalikes_held": {
+    "hostel": {
+      "transactions": 50,
+      "held": 0.0
     },
-    "at_0_5": {
-      "threshold": 0.5,
-      "alerts": 356,
-      "true_alerts": 356,
-      "false_alerts": 0,
-      "missed": 210,
-      "stopped_amount": 2778166.79,
-      "missed_amount": 1790668.67,
-      "review_cost": 53400.0,
-      "net_saving": 2724766.79,
-      "recall": 0.6289752650176679,
-      "precision": 1.0
+    "new_phone": {
+      "transactions": 142,
+      "held": 0.0
     },
-    "no_model_loss": 4568835.46,
-    "test_days": 28
+    "night_gamer": {
+      "transactions": 146,
+      "held": 0.007
+    },
+    "payday": {
+      "transactions": 73,
+      "held": 0.192
+    },
+    "traveller": {
+      "transactions": 110,
+      "held": 0.009
+    }
   },
-  "rings": {
-    "true_rings": 7,
-    "caught": 4,
-    "flagged_groups": 4,
-    "false_groups": 0,
-    "threshold": 0.59,
-    "fraud_tx_missed_by_model": 168,
-    "rescued_by_rings": 27,
-    "rescued_amount": 103806.05,
-    "by_type": {
-      "burst_ring": {
-        "rings": 3,
-        "caught": 3
+  "weekly": [
+    {
+      "week": 9,
+      "labels_known": 545,
+      "static": {
+        "recall": 0.764,
+        "recall_new": 0.291,
+        "net_saving": 1056378.02
       },
-      "slow_ring": {
-        "rings": 4,
-        "caught": 1
+      "continual": {
+        "recall": 0.764,
+        "recall_new": 0.291,
+        "net_saving": 1056378.02
+      }
+    },
+    {
+      "week": 10,
+      "labels_known": 659,
+      "static": {
+        "recall": 0.725,
+        "recall_new": 0.203,
+        "net_saving": 825415.59
+      },
+      "continual": {
+        "recall": 0.719,
+        "recall_new": 0.203,
+        "net_saving": 845177.62
+      }
+    },
+    {
+      "week": 11,
+      "labels_known": 783,
+      "static": {
+        "recall": 0.711,
+        "recall_new": 0.115,
+        "net_saving": 759224.66
+      },
+      "continual": {
+        "recall": 0.805,
+        "recall_new": 0.404,
+        "net_saving": 807797.88
+      }
+    },
+    {
+      "week": 12,
+      "labels_known": 945,
+      "static": {
+        "recall": 0.725,
+        "recall_new": 0.246,
+        "net_saving": 672248.23
+      },
+      "continual": {
+        "recall": 0.922,
+        "recall_new": 0.787,
+        "net_saving": 809414.05
+      }
+    }
+  ],
+  "label_maturity": {
+    "0": {
+      "threshold": 0.13,
+      "net_saving": 589066.57,
+      "recall_true": 0.625
+    },
+    "1": {
+      "threshold": 0.3,
+      "net_saving": 584533.28,
+      "recall_true": 0.973
+    },
+    "2": {
+      "threshold": 0.32,
+      "net_saving": 584283.28,
+      "recall_true": 0.984
+    },
+    "chosen": 1
+  },
+  "conformal": {
+    "alpha": 0.1,
+    "validation": {
+      "fraud_in_fraud_band": 1.0,
+      "genuine_in_genuine_band": 0.9
+    },
+    "test": {
+      "fraud_in_fraud_band_known": 0.989,
+      "fraud_in_fraud_band_new": 0.586,
+      "genuine_in_genuine_band": 0.794,
+      "unsure_share": 0.164,
+      "fraud_share_of_unsure": 0.022
+    },
+    "lines": {
+      "9": {
+        "fraud": 0.4281,
+        "genuine": 0.0128
+      },
+      "10": {
+        "fraud": 0.0037,
+        "genuine": 0.0294
+      },
+      "11": {
+        "fraud": 0.0148,
+        "genuine": 0.028
+      },
+      "12": {
+        "fraud": 0.1952,
+        "genuine": 0.0227
       }
     }
   },
-  "feature_importance": {
-    "secs_since_last": 0.1928,
-    "tx_last_1h": 0.1369,
-    "amount_last_1h": 0.1267,
-    "amount_log": 0.0935,
-    "tx_last_24h": 0.0801,
-    "new_device": 0.0526,
-    "device_accounts_7d": 0.0498,
-    "amount_vs_usual": 0.0497,
-    "is_transfer": 0.0418,
-    "new_ip": 0.0387,
-    "hour": 0.0227,
-    "account_age_days": 0.0226,
-    "amount_z": 0.0153,
-    "ip_accounts_7d": 0.0147,
-    "is_night": 0.0132,
-    "merchant_accounts_7d": 0.0112,
-    "account_tx_count": 0.0106,
-    "merchant_age_days": 0.0102,
-    "channel_card": 0.0065,
-    "channel_netbanking": 0.0051,
-    "new_merchant": 0.003,
-    "new_city": 0.0023
+  "drift": {
+    "validation_alarm_days": 0,
+    "validation_days": 14,
+    "test_alarm_days": 25,
+    "test_days": 28,
+    "first_new_tactic": "2026-07-27 01:55:00",
+    "first_alarm": "2026-07-30",
+    "calm_missed_per_day": 0.5,
+    "window_days": 7
   },
-  "train_seconds": 27.5
+  "money": {
+    "review_cost": 150.0,
+    "friction_cost": 100.0,
+    "chosen_threshold": 0.3,
+    "at_chosen": {
+      "threshold": 0.3,
+      "alerts": 551,
+      "true_alerts": 531,
+      "false_alerts": 20,
+      "missed": 131,
+      "stopped_amount": 3603417.57,
+      "missed_amount": 605025.74,
+      "review_cost": 84650.0,
+      "net_saving": 3518767.57,
+      "recall": 0.8021148036253777,
+      "precision": 0.9637023593466425
+    },
+    "at_0_5": {
+      "threshold": 0.5,
+      "alerts": 464,
+      "true_alerts": 460,
+      "false_alerts": 4,
+      "missed": 202,
+      "stopped_amount": 3137555.15,
+      "missed_amount": 1070888.16,
+      "review_cost": 70000.0,
+      "net_saving": 3067555.15,
+      "recall": 0.6948640483383686,
+      "precision": 0.9913793103448276
+    },
+    "static_at_chosen": {
+      "threshold": 0.3,
+      "alerts": 507,
+      "true_alerts": 484,
+      "false_alerts": 23,
+      "missed": 178,
+      "stopped_amount": 3391616.5,
+      "missed_amount": 816826.81,
+      "review_cost": 78350.0,
+      "net_saving": 3313266.5,
+      "recall": 0.7311178247734139,
+      "precision": 0.9546351084812623
+    },
+    "no_model_loss": 4208443.31,
+    "test_days": 28
+  },
+  "rings": {
+    "true_rings": 8,
+    "caught": 8,
+    "flagged_groups": 9,
+    "false_groups": 0,
+    "earlier_ring_groups": 1,
+    "threshold": 0.63,
+    "by_type": {
+      "burst_ring": {
+        "rings": 4,
+        "caught": 4,
+        "hours_to_catch": [
+          4.8,
+          10.0,
+          21.4,
+          6.2
+        ]
+      },
+      "slow_ring": {
+        "rings": 4,
+        "caught": 4,
+        "hours_to_catch": [
+          104.4,
+          37.8,
+          122.1,
+          62.0
+        ]
+      }
+    },
+    "fraud_tx_missed_by_model": 131,
+    "rescued_by_rings": 73,
+    "rescued_amount": 256680.76,
+    "every_hours": 6,
+    "window_days": 14
+  },
+  "feature_importance": {
+    "secs_since_last": 0.2069,
+    "tx_last_1h": 0.1197,
+    "amount_last_1h": 0.117,
+    "amount_log": 0.0964,
+    "tx_last_24h": 0.0754,
+    "amount_vs_usual": 0.0543,
+    "is_transfer": 0.0406,
+    "new_device": 0.0375,
+    "new_ip": 0.0372,
+    "device_accounts_7d": 0.0357,
+    "hour": 0.032,
+    "account_age_days": 0.0278,
+    "merchant_accounts_7d": 0.02,
+    "merchant_age_days": 0.0184,
+    "amount_z": 0.0164,
+    "account_tx_count": 0.0158,
+    "is_night": 0.0142,
+    "ip_accounts_7d": 0.0096,
+    "channel_card": 0.0076,
+    "new_merchant": 0.0068,
+    "channel_netbanking": 0.0064,
+    "new_city": 0.0042
+  },
+  "train_seconds": 210.3,
+  "across_seeds": {
+    "seeds": [
+      42,
+      7,
+      11,
+      23,
+      99
+    ],
+    "roc_auc": {
+      "mean": 0.9378,
+      "min": 0.893,
+      "max": 0.976
+    },
+    "recall": {
+      "mean": 0.7066,
+      "min": 0.654,
+      "max": 0.8021
+    },
+    "precision": {
+      "mean": 0.9622,
+      "min": 0.9544,
+      "max": 0.9696
+    },
+    "recall_new_static": {
+      "mean": 0.116,
+      "min": 0.049,
+      "max": 0.216
+    },
+    "recall_new_continual": {
+      "mean": 0.2782,
+      "min": 0.173,
+      "max": 0.427
+    },
+    "net_saving_lakh": {
+      "mean": 28.158,
+      "min": 22.45,
+      "max": 35.19
+    },
+    "extra_vs_0_5_lakh": {
+      "mean": 3.246,
+      "min": -0.81,
+      "max": 5.56
+    },
+    "rings_caught_share": {
+      "mean": 1.0,
+      "min": 1.0,
+      "max": 1.0
+    },
+    "false_ring_groups": {
+      "mean": 1.0,
+      "min": 0.0,
+      "max": 2.0
+    },
+    "drift_alarm_days_validation": {
+      "mean": 2.6,
+      "min": 0.0,
+      "max": 9.0
+    },
+    "drift_alarm_days_test": {
+      "mean": 23.0,
+      "min": 20.0,
+      "max": 25.0
+    },
+    "conformal_fraud_known": {
+      "mean": 0.9882,
+      "min": 0.977,
+      "max": 1.0
+    },
+    "conformal_fraud_new": {
+      "mean": 0.585,
+      "min": 0.418,
+      "max": 0.652
+    },
+    "shuffled_roc_auc": {
+      "mean": 0.9996,
+      "min": 0.9991,
+      "max": 0.9998
+    }
+  }
 }
