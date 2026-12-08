@@ -3,11 +3,13 @@ import Live from './pages/Live.jsx';
 import Rings from './pages/Rings.jsx';
 import Model from './pages/Model.jsx';
 import Money from './pages/Money.jsx';
+import Learning from './pages/Learning.jsx';
 
 const TABS = [
   { key: 'live', label: 'Live monitor' },
   { key: 'rings', label: 'Fraud rings' },
   { key: 'model', label: 'Honest testing' },
+  { key: 'learning', label: 'Keeping up' },
   { key: 'money', label: 'Alert line' },
 ];
 
@@ -50,7 +52,8 @@ export default function App() {
         <a className="gh" href="https://github.com/shrinidhideepa8-cmd/fin-guard-ai">Source</a>
       </header>
       <main className="main">
-        {route.tab === 'live' && <Live onRing={(id) => go('rings', id)} />}
+        {route.tab === 'live' && <Live onRing={(id) => go('rings', id)} onLearn={() => go('learning')} />}
+        {route.tab === 'learning' && <Learning />}
         {route.tab === 'rings' && <Rings selectedId={route.id} onSelect={(id) => go('rings', id)} />}
         {route.tab === 'model' && <Model />}
         {route.tab === 'money' && <Money />}

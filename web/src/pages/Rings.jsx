@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { get, lakh, pct, rupees, SCENARIO } from '../lib/api.js';
+import { get, lakh, LOOKALIKE, pct, rupees, SCENARIO } from '../lib/api.js';
+
+const median = (xs) => { const a = [...xs].sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : null; };
+const when = (t) => new Date(t.replace(' ', 'T')).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric' });
+const span = (h) => (h == null ? '—' : h < 48 ? `${Math.round(h)} hours` : `${(h / 24).toFixed(1)} days`);
 import { useApi } from '../lib/useApi.js';
 
 const KIND = {
@@ -64,8 +68,9 @@ export default function Rings({ selectedId, onSelect }) {
       <header className="page-head">
         <h1>Fraud rings</h1>
         <p>
-          Some fraud is invisible one payment at a time. These groups of accounts were found by linking accounts that share phones,
-          networks or small merchants, then scoring how tightly knit and how new they are.
+          Some fraud is invisible one payment at a time. Every six hours, FinGuard links accounts from the past two weeks that share
+          phones, networks or small merchants, finds tight groups, and scores them. Nothing here uses hindsight: each group is shown as
+          it looked when it was first flagged.
         </p>
       </header>
 
@@ -75,17 +80,19 @@ export default function Rings({ selectedId, onSelect }) {
             <b className="num">
               {r.caught} of {r.true_rings}
             </b>
-            <span>real rings in the test weeks were flagged, with {r.false_groups} false alarms</span>
+            <span>
+              real rings flagged while active, with {r.false_groups} false group{r.false_groups === 1 ? '' : 's'}
+            </span>
+          </div>
+          <div>
+            <b className="num">{span(median(r.by_type.burst_ring?.hours_to_catch || []))}</b>
+            <span>
+              typical wait for a burst ring after its first fraud payment; slow rings took {span(median(r.by_type.slow_ring?.hours_to_catch || []))}
+            </span>
           </div>
           <div>
             <b className="num">{r.rescued_by_rings}</b>
-            <span>fraud payments ({lakh(r.rescued_amount)}) the transaction model missed but ring detection caught</span>
-          </div>
-          <div>
-            <b className="num">
-              {r.by_type.burst_ring?.caught}/{r.by_type.burst_ring?.rings} · {r.by_type.slow_ring?.caught}/{r.by_type.slow_ring?.rings}
-            </b>
-            <span>burst rings vs the new slow rings caught; slow rings are the honest weak spot</span>
+            <span>later fraud payments ({lakh(r.rescued_amount)}) from flagged accounts that the payment model alone would have let through</span>
           </div>
         </div>
       )}
@@ -101,10 +108,10 @@ export default function Rings({ selectedId, onSelect }) {
                   <span className="num">score {g.score.toFixed(2)}</span>
                 </span>
                 <span className="muted small">
-                  {g.size} accounts · {g.transactions} payments · {lakh(g.amount)}
+                  Flagged {when(g.detected_at)} · {g.size} accounts · {lakh(g.amount)}
                 </span>
                 <span className={`pill ${g.true_ring ? 'pill-bad' : 'pill-neutral'}`}>
-                  {g.true_ring ? `Confirmed: ${SCENARIO[g.true_type]}` : 'Not a known ring'}
+                  {g.true_ring ? `Confirmed: ${SCENARIO[g.true_type]}` : g.lookalike ? `False alarm: ${LOOKALIKE[g.lookalike]}` : 'False alarm'}
                 </span>
               </button>
             </li>
@@ -118,9 +125,7 @@ export default function Rings({ selectedId, onSelect }) {
             <>
               <div className="spread">
                 <h2>Group {ring.id}</h2>
-                <span className="muted small">
-                  {ring.first_seen.slice(0, 10)} to {ring.last_seen.slice(0, 10)}
-                </span>
+                <span className="muted small">Flagged {when(ring.detected_at)}, using the two weeks before</span>
               </div>
               <RingGraph ring={ring} />
               <dl className="ring-stats">
@@ -141,6 +146,10 @@ export default function Rings({ selectedId, onSelect }) {
                   <dd className="num">{ring.shared_ip_links}</dd>
                 </div>
                 <div>
+                  <dt>Money into a merchant only they pay</dt>
+                  <dd className="num">{pct(ring.funnel)}</dd>
+                </div>
+                <div>
                   <dt>Accounts under 3 weeks old</dt>
                   <dd className="num">{pct(ring.young_share)}</dd>
                 </div>
@@ -148,8 +157,12 @@ export default function Rings({ selectedId, onSelect }) {
                   <dt>Payments that were fraud</dt>
                   <dd className="num">{pct(ring.fraud_share)}</dd>
                 </div>
+                <div>
+                  <dt>Group score</dt>
+                  <dd className="num">{ring.score.toFixed(2)}</dd>
+                </div>
               </dl>
-              <h3>First payments in this group</h3>
+              <h3>Payments by these accounts in the test weeks</h3>
               <div className="table-wrap">
                 <table className="table">
                   <thead>

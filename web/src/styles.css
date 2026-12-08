@@ -183,3 +183,21 @@ input[type='range'] { width: 100%; accent-color: var(--ink); }
 .curve .axis { font-size: 11px; fill: var(--muted); font-family: var(--body); }
 .curve .ref { stroke: var(--line-2); stroke-dasharray: 4 4; }
 .curve .ref-ink { stroke: var(--ink); }
+
+/* v3: confidence, model status, drift */
+.pill-unsure { background: var(--amber-soft); color: #7a4a00; }
+.tiny-pill { font-size: 11px; padding: 1px 7px; }
+.band-row { display: flex; gap: 10px; align-items: flex-start; }
+.band-row .pill { flex: none; margin-top: 1px; }
+.status-strip { display: grid; gap: 8px; margin: -4px 0 16px; color: var(--muted); }
+.drift-alarm { text-align: left; border: 1.5px solid var(--stamp); background: var(--stamp-soft); color: #7d0a1d; border-radius: 10px; padding: 10px 14px; font-size: 14px; cursor: pointer; }
+.drift-alarm:hover { background: #f8d9de; }
+.chart { width: 100%; height: auto; }
+.chart .grid { stroke: var(--line); }
+.chart .axis { font-size: 11px; fill: var(--muted); font-family: var(--body); }
+.chart .axis.val { fill: var(--green); font-weight: 700; }
+.chart .ref { stroke: var(--ink-3); stroke-dasharray: 5 4; stroke-width: 1.5; }
+.legend-inline { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); }
+.legend-inline i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legend-inline i.dash { height: 0; border-top: 2px dashed var(--ink-3); border-radius: 0; vertical-align: 3px; }
+.bars li.hl-ink .bars-label { color: var(--ink); font-weight: 700; }

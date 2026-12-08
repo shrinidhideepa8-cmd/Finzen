@@ -1,23 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useApi } from '../lib/useApi.js';
 import { lakh, pct } from '../lib/api.js';
+import { outcome } from '../lib/money.js';
 
 const STEPS = Array.from({ length: 97 }, (_, i) => Math.round((0.02 + i * 0.01) * 100) / 100);
-
-function outcome(s, t, review, friction) {
-  let alerts = 0, tp = 0, fp = 0, stopped = 0, missed = 0, missedN = 0, fraudN = 0;
-  for (let i = 0; i < s.risk.length; i++) {
-    const a = s.risk[i] >= t;
-    const f = s.fraud[i] === 1;
-    if (f) fraudN++;
-    if (a) {
-      alerts++;
-      if (f) { tp++; stopped += s.amount[i]; } else fp++;
-    } else if (f) { missed += s.amount[i]; missedN++; }
-  }
-  const cost = alerts * review + fp * friction;
-  return { t, alerts, tp, fp, stopped, missed, missedN, cost, net: stopped - cost, recall: tp / Math.max(1, fraudN), precision: tp / Math.max(1, alerts) };
-}
 
 function Curve({ points, best, pick, chosen, onPick }) {
   const W = 640, H = 280, L = 64, R = 16, T = 16, B = 40;
@@ -141,7 +127,7 @@ export default function Money() {
               <tr><td>Held per day</td><td className="num">{(cur.alerts / days).toFixed(1)}</td></tr>
               <tr><td>Fraud caught</td><td className="num">{pct(cur.recall)}</td></tr>
               <tr><td>Held that were fraud</td><td className="num">{pct(cur.precision)}</td></tr>
-              <tr><td>Genuine customers delayed</td><td className="num">{cur.fp}</td></tr>
+              <tr><td>Genuine customers held</td><td className="num">{cur.fp}</td></tr>
               <tr><td>Fraud stopped</td><td className="num">{lakh(cur.stopped)}</td></tr>
               <tr><td>Fraud missed</td><td className="num">{lakh(cur.missed)}</td></tr>
               <tr><td>Review and friction cost</td><td className="num">{lakh(cur.cost)}</td></tr>

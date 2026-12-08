@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useFeed } from '../lib/useFeed.js';
-import { lakh, pct, rupees, SCENARIO } from '../lib/api.js';
+import { BAND, FEATURE, LOOKALIKE, lakh, pct, rupees, SCENARIO, shortDate } from '../lib/api.js';
 import { WhatIf } from '../components/WhatIf.jsx';
 
 const time = (t) => t.slice(11, 16);
@@ -45,6 +45,18 @@ function Detail({ ev, threshold, onRing }) {
         <RiskBar risk={ev.risk} threshold={threshold} />
         <p className="tiny muted">Payments at or above {pct(threshold)} are held for review. The line marks that point.</p>
       </div>
+      {ev.band && (
+        <div className="band-row">
+          <span className={`pill ${BAND[ev.band].cls}`}>{BAND[ev.band].short}</span>
+          <span className="small muted">
+            {ev.band === 'unsure'
+              ? ev.alert
+                ? 'Held, but the model cannot promise this is fraud: payments with this score have turned out both ways.'
+                : 'Allowed, but the score is not low enough to promise it is genuine. These are the first payments to recheck when the drift alarm is on.'
+              : `${BAND[ev.band].label}. While payments resemble the past, at most 10% of ${ev.band === 'fraud' ? 'fraud' : 'genuine payments'} fall outside this band.`}
+          </span>
+        </div>
+      )}
       {ev.reasons.length > 0 ? (
         <div>
           <h3>Why it looks unusual</h3>
@@ -64,7 +76,7 @@ function Detail({ ev, threshold, onRing }) {
       )}
       <div className={`truth ${verdictRight ? 'truth-ok' : 'truth-bad'}`}>
         <span className="tiny">Investigation outcome</span>
-        <b>{ev.fraud ? `Fraud: ${SCENARIO[ev.scenario]}` : 'Genuine payment'}</b>
+        <b>{ev.fraud ? `Fraud: ${SCENARIO[ev.scenario]}` : ev.lookalike && ev.lookalike !== 'none' ? `Genuine: ${LOOKALIKE[ev.lookalike]}` : 'Genuine payment'}</b>
         <span className="small">
           {ev.alert && ev.fraud && 'Held correctly: the money was stopped.'}
           {ev.alert && !ev.fraud && 'False alarm: a genuine customer was delayed.'}
@@ -76,12 +88,31 @@ function Detail({ ev, threshold, onRing }) {
   );
 }
 
-export default function Live({ onRing }) {
+function Status({ stats, onLearn }) {
+  if (!stats?.model) return null;
+  const d = stats.drift;
+  return (
+    <div className="status-strip">
+      <span className="small">
+        <b>Model in use:</b> learned from payments up to {shortDate(stats.model.trained_until)}, using {stats.model.labels_used.toLocaleString('en-IN')} fraud reports.
+        It is retrained every week.
+      </span>
+      {d?.alarm && (
+        <button className="drift-alarm" onClick={onLearn}>
+          <b>Drift alarm.</b> {d.missed_7d} fraud reports in the last 7 days were for payments the model let through (normally about {Math.round(d.expected_7d)}).
+          {d.moved?.length ? ` What changed most: ${d.moved.map((m) => FEATURE[m.feature] || m.feature).join(', ')}.` : ''}
+        </button>
+      )}
+    </div>
+  );
+}
+
+export default function Live({ onRing, onLearn }) {
   const { events, stats, status, setPaused } = useFeed();
   const [selected, setSelected] = useState(null);
   const [filter, setFilter] = useState('all');
   const threshold = stats?.threshold ?? 0.4;
-  const shown = events.filter((e) => (filter === 'held' ? e.alert : filter === 'risky' ? e.risk >= 0.15 : true));
+  const shown = events.filter((e) => (filter === 'held' ? e.alert : filter === 'unsure' ? e.band === 'unsure' : filter === 'risky' ? e.risk >= 0.15 : true));
 
   return (
     <div className="live">
@@ -118,6 +149,8 @@ export default function Live({ onRing }) {
         </div>
       </section>
 
+      <Status stats={stats} onLearn={onLearn} />
+
       {status === 'waking' && (
         <div className="notice">Waking the server. The free hosting plan sleeps when nobody is watching; this takes about 30–50 seconds.</div>
       )}
@@ -132,6 +165,7 @@ export default function Live({ onRing }) {
               {[
                 ['all', 'All'],
                 ['risky', 'Risky'],
+                ['unsure', 'Unsure'],
                 ['held', 'Held'],
               ].map(([k, l]) => (
                 <button key={k} role="tab" aria-selected={filter === k} onClick={() => setFilter(k)}>
@@ -140,7 +174,7 @@ export default function Live({ onRing }) {
               ))}
             </div>
           </div>
-          <p className="tiny muted feed-note">Replaying weeks 9–12 through the live model, one payment at a time. Hover to pause.</p>
+          <p className="tiny muted feed-note">Replaying weeks 9–12 through the model that was live each week, one payment at a time. Hover to pause.</p>
           <ol className="ledger">
             {shown.map((e) => (
               <li key={e.id}>
@@ -155,7 +189,9 @@ export default function Live({ onRing }) {
                   </span>
                   <span className="r-amt num">{rupees(e.amount)}</span>
                   <RiskBar risk={e.risk} threshold={threshold} />
-                  <span className="r-flag">{e.alert ? <span className="stamp stamp-sm">Held</span> : null}</span>
+                  <span className="r-flag">
+                    {e.alert ? <span className="stamp stamp-sm">Held</span> : e.band === 'unsure' ? <span className="pill pill-unsure tiny-pill">Unsure</span> : null}
+                  </span>
                 </button>
               </li>
             ))}

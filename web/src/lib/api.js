@@ -1,6 +1,6 @@
 // Render's blueprint passes a bare service name ("finguard-api-ab12"),
 // so add the scheme and public domain when they are missing.
-function toUrl(value) {
+export function toUrl(value) {
   let v = value.replace(/\/$/, '');
   if (/^https?:\/\//.test(v)) return v;
   if (!v.includes('.')) v += '.onrender.com';
@@ -18,7 +18,7 @@ export async function get(path) {
 export async function post(path, body) {
   const res = await fetch(API_URL + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.detail?.[0]?.msg || `Request failed (${res.status})`);
+  if (!res.ok) throw new Error((typeof data.detail === 'string' ? data.detail : data.detail?.[0]?.msg) || `Request failed (${res.status})`);
   return data;
 }
 
@@ -42,3 +42,44 @@ export const SCENARIO = {
   slow_ring: 'Slow ring (new tactic)',
   sim_swap: 'SIM swap (new tactic)',
 };
+
+export const LOOKALIKE = {
+  traveller: 'a customer travelling',
+  payday: 'a payday rent or family transfer',
+  new_phone: 'a customer on a new phone',
+  night_gamer: 'late-night game top-ups',
+  hostel: 'students sharing hostel Wi-Fi',
+};
+
+export const BAND = {
+  fraud: { label: 'Looks like known fraud', short: 'Fraud-like', cls: 'pill-bad' },
+  genuine: { label: 'Looks like a normal payment', short: 'Normal', cls: 'pill-ok' },
+  unsure: { label: 'Not sure either way', short: 'Unsure', cls: 'pill-unsure' },
+};
+
+export const FEATURE = {
+  amount_vs_usual: 'amount vs usual',
+  amount_z: 'amount outside normal range',
+  tx_last_1h: 'payments in the last hour',
+  amount_last_1h: 'spent in the last hour',
+  tx_last_24h: 'payments in 24 hours',
+  secs_since_last: 'time since last payment',
+  hour: 'hour of day',
+  is_night: 'night-time',
+  new_device: 'new device',
+  new_ip: 'new network',
+  new_city: 'new city',
+  new_merchant: 'new merchant for the account',
+  device_accounts_7d: 'accounts on the device',
+  ip_accounts_7d: 'accounts on the network',
+  merchant_accounts_7d: 'customers of the merchant',
+  merchant_age_days: 'how new the merchant is',
+  account_age_days: 'how new the account is',
+  account_tx_count: 'account history length',
+  amount_log: 'amount',
+  is_transfer: 'transfers',
+  channel_netbanking: 'net banking',
+  channel_card: 'card payments',
+};
+
+export const shortDate = (t) => new Date(String(t).slice(0, 10) + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });

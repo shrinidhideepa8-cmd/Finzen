@@ -1,5 +1,5 @@
 import { useApi } from '../lib/useApi.js';
-import { pct, SCENARIO } from '../lib/api.js';
+import { LOOKALIKE, pct, SCENARIO } from '../lib/api.js';
 
 const NICE = {
   amount_vs_usual: 'Amount vs usual',
@@ -71,8 +71,10 @@ export default function Model() {
         <div className="panel compare-card compare-honest">
           <span className="muted small">Future weeks (how it is really used)</span>
           <b className="big num">{ts.roc_auc.toFixed(4)}</b>
-          <span className="small">ROC-AUC · catches {pct(ts.recall)} of fraud</span>
-          <p className="small muted">Trained on weeks 1–8, tested on weeks 9–12, which include two tactics it has never seen.</p>
+          <span className="small">
+            ROC-AUC · catches {pct(ts.recall)} of fraud · {pct(ts.precision)} of holds are fraud
+          </span>
+          <p className="small muted">Learns only from fraud reports that had arrived, retrains weekly, and is tested on weeks 9–12, which include two tactics it has never seen.</p>
         </div>
       </section>
 
@@ -81,8 +83,9 @@ export default function Model() {
           <h2>Fraud caught, by tactic (weeks 9–12)</h2>
           <Bars rows={scen.map(([k, v]) => ({ label: SCENARIO[k], value: v.recall, highlight: v.new_tactic }))} />
           <p className="small">
-            Known tactics: <b>{pct(ts.recall_known_tactics)}</b> caught. New tactics: <b className="stamp-text">{pct(ts.recall_new_tactics)}</b>.
-            A model can only recognise patterns it has learned; ring detection and the anomaly view are there for the rest.
+            Known tactics: <b>{pct(ts.recall_known_tactics)}</b> caught. New tactics: <b className="stamp-text">{pct(ts.recall_new_tactics)}</b>,
+            up from {pct(r.static_split.recall_new_tactics)} for a model frozen in week 9. Slow rings are the hardest; ring detection
+            catches them as groups instead.
           </p>
         </div>
         <div className="panel">
@@ -90,6 +93,31 @@ export default function Model() {
           <Bars rows={imp.map(([k, v]) => ({ label: NICE[k] || k, value: v }))} max={imp[0][1]} fmt={(v) => v.toFixed(2)} accent="var(--green)" />
           <p className="tiny muted">Random-forest feature importance.</p>
         </div>
+      </section>
+
+      <section className="panel">
+        <h2>Genuine customers it held by mistake</h2>
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Genuine behaviour that looks like fraud</th>
+              <th className="num">Payments</th>
+              <th className="num">Held</th>
+            </tr>
+          </thead>
+          <tbody>
+            {Object.entries(r.lookalikes_held).map(([k, v]) => (
+              <tr key={k}>
+                <td style={{ textTransform: 'capitalize' }}>{LOOKALIKE[k]}</td>
+                <td className="num">{v.transactions}</td>
+                <td className="num">{pct(v.held, 1)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="small">
+          About {ts.false_alerts_per_day.toFixed(1)} genuine payments a day are held. Large payday transfers are the most common false alarm.
+        </p>
       </section>
 
       <section className="panel">
@@ -119,6 +147,11 @@ export default function Model() {
               <td>Counts only from the past 7 days, computed one payment at a time</td>
             </tr>
             <tr>
+              <td>Training on labels known instantly</td>
+              <td>A bank hears about fraud days later, and some never</td>
+              <td>Only reports that had arrived are used; median delay {r.dataset.median_report_days} days, {pct(1 - r.dataset.reported_share)} never reported</td>
+            </tr>
+            <tr>
               <td>Only a shuffled test</td>
               <td>Fraud campaigns appear in both training and test</td>
               <td>Train on earlier weeks, test once on later weeks</td>
@@ -131,8 +164,10 @@ export default function Model() {
         <h2>The data</h2>
         <p>
           {r.dataset.transactions.toLocaleString('en-IN')} synthetic UPI, card and net-banking payments by {r.dataset.accounts.toLocaleString('en-IN')} accounts
-          over 12 weeks, {pct(r.dataset.fraud_rate, 1)} fraud. Honest customers also share things: families share a phone, offices share
-          a network. Split: train {r.dataset.split.train}, choose settings on {r.dataset.split.validation}, test once on {r.dataset.split.test}.
+          over 12 weeks, {pct(r.dataset.fraud_rate, 1)} fraud. Genuine customers also do suspicious-looking things: families share a phone,
+          students share hostel Wi-Fi, people travel and move rent money on payday. {r.dataset.false_disputes} genuine payments were wrongly
+          reported as fraud. Split: train {r.dataset.split.train}, choose settings on {r.dataset.split.validation}, test once on{' '}
+          {r.dataset.split.test}.
         </p>
       </section>
     </div>
