@@ -2,7 +2,7 @@
 
 Finzen watches a stream of UPI, card and net-banking payments and decides, one payment at a time, which ones to hold for review. It retrains every week from the fraud reports that have arrived, warns when fraud starts slipping past it, and looks for groups of accounts working together.
 
-**Live demo:** _link added after deploy_
+**Live demo:** https://finzen-web.onrender.com
 
 The demo replays four weeks of payments the model has never seen. Each week uses the model that would have been live that week. You can:
 - watch payments get held as they arrive, and see how sure the model is about each one;
