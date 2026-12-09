@@ -56,7 +56,7 @@ export default function Model() {
       <header className="page-head">
         <h1>How good is the model, honestly?</h1>
         <p>
-          The first version of FinGuard reported a near-perfect score. Most of it came from testing the wrong way. Here is the same
+          The first version of Finzen reported a near-perfect score. Most of it came from testing the wrong way. Here is the same
           model, measured two ways.
         </p>
       </header>

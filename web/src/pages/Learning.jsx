@@ -83,7 +83,7 @@ export default function Learning() {
       <header className="page-head">
         <h1>How it keeps up with new fraud</h1>
         <p>
-          Fraudsters change tactics, and the bank only learns about fraud days after it happens. These four pieces are how FinGuard
+          Fraudsters change tactics, and the bank only learns about fraud days after it happens. These four pieces are how Finzen
           copes, each measured on the four test weeks.
         </p>
       </header>

@@ -4,8 +4,8 @@ import { outcome } from '../money.js';
 
 describe('toUrl', () => {
   it('turns a bare Render service name into a URL', () => {
-    expect(toUrl('finguard-api-ab12')).toBe('https://finguard-api-ab12.onrender.com');
-    expect(toUrl('finguard-api.onrender.com')).toBe('https://finguard-api.onrender.com');
+    expect(toUrl('finzen-api-ab12')).toBe('https://finzen-api-ab12.onrender.com');
+    expect(toUrl('finzen-api.onrender.com')).toBe('https://finzen-api.onrender.com');
     expect(toUrl('http://localhost:8000/')).toBe('http://localhost:8000');
   });
 });

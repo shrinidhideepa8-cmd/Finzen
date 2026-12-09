@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: finguard-api
+    name: finzen-api
     runtime: python
     plan: free
     rootDir: .
@@ -15,11 +15,11 @@ services:
       - key: CLIENT_ORIGIN
         fromService:
           type: web
-          name: finguard-web
+          name: finzen-web
           property: host
 
   - type: web
-    name: finguard-web
+    name: finzen-web
     runtime: static
     rootDir: web
     buildCommand: npm ci && npm run build
@@ -28,7 +28,7 @@ services:
       - key: VITE_API_URL
         fromService:
           type: web
-          name: finguard-api
+          name: finzen-api
           property: host
     routes:
       - type: rewrite

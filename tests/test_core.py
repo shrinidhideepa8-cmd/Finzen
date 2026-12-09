@@ -6,9 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from finguard import costs, rings
-from finguard.features import FEATURES, FeatureState, WindowedDistinct, build_feature_table, to_record
-from finguard.generator import Config, NEW_TACTICS_FROM_WEEK, generate
+from finzen import costs, rings
+from finzen.features import FEATURES, FeatureState, WindowedDistinct, build_feature_table, to_record
+from finzen.generator import Config, NEW_TACTICS_FROM_WEEK, generate
 
 
 @pytest.fixture(scope="module")
@@ -89,9 +89,9 @@ def test_ring_detection_finds_a_planted_ring():
 
 
 # ---------------------------------------------------------------- v3
-from finguard import drift
-from finguard import model as fm
-from finguard.generator import known_labels
+from finzen import drift
+from finzen import model as fm
+from finzen.generator import known_labels
 
 
 def test_reports_arrive_late_and_imperfectly(small):

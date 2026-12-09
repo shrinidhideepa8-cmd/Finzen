@@ -1,4 +1,4 @@
-"""Train FinGuard and run every measured experiment.
+"""Train Finzen and run every measured experiment.
 
   python -m pipeline.train             one full run (seed 42) + 4 more seeds for ranges
   python -m pipeline.train --quick     seed 42 only
@@ -28,10 +28,10 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import train_test_split
 
-from finguard import costs, drift, explain, rings
-from finguard import model as fm
-from finguard.features import FEATURES, FeatureState, to_record
-from finguard.generator import START, WEEKS, Config, generate, known_labels
+from finzen import costs, drift, explain, rings
+from finzen import model as fm
+from finzen.features import FEATURES, FeatureState, to_record
+from finzen.generator import START, WEEKS, Config, generate, known_labels
 
 ART = Path(__file__).resolve().parents[1] / "artifacts"
 NEW = {"slow_ring", "sim_swap"}

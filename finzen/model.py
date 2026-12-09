@@ -12,7 +12,7 @@
       genuine      the score is as low as at least 90% of genuine payments
       unsure       both or neither
 - The guarantee only holds while new payments resemble old ones. The drift
-  alarm (finguard.drift) is what tells you when that stops being true.
+  alarm (finzen.drift) is what tells you when that stops being true.
 """
 from __future__ import annotations
 

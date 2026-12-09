@@ -1,4 +1,4 @@
-// Render's blueprint passes a bare service name ("finguard-api-ab12"),
+// Render's blueprint passes a bare service name ("finzen-api-ab12"),
 // so add the scheme and public domain when they are missing.
 export function toUrl(value) {
   let v = value.replace(/\/$/, '');

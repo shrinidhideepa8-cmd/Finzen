@@ -1,6 +1,6 @@
 # Design notes
 
-How FinGuard works, and why each decision was made. The README has the results; this file has the reasoning.
+How Finzen works, and why each decision was made. The README has the results; this file has the reasoning.
 
 ## 1. Data
 

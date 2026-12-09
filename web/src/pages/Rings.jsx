@@ -68,7 +68,7 @@ export default function Rings({ selectedId, onSelect }) {
       <header className="page-head">
         <h1>Fraud rings</h1>
         <p>
-          Some fraud is invisible one payment at a time. Every six hours, FinGuard links accounts from the past two weeks that share
+          Some fraud is invisible one payment at a time. Every six hours, Finzen links accounts from the past two weeks that share
           phones, networks or small merchants, finds tight groups, and scores them. Nothing here uses hindsight: each group is shown as
           it looked when it was first flagged.
         </p>

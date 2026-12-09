@@ -1,6 +1,6 @@
-# FinGuard
+# Finzen
 
-FinGuard watches a stream of UPI, card and net-banking payments and decides, one payment at a time, which ones to hold for review. It retrains every week from the fraud reports that have arrived, warns when fraud starts slipping past it, and looks for groups of accounts working together.
+Finzen watches a stream of UPI, card and net-banking payments and decides, one payment at a time, which ones to hold for review. It retrains every week from the fraud reports that have arrived, warns when fraud starts slipping past it, and looks for groups of accounts working together.
 
 **Live demo:** _link added after deploy_
 
@@ -63,7 +63,7 @@ This version fixes all five. It is then measured the way it would be used: setti
 - **Retraining:** new-tactic fraud caught rose from 29% in week 9 to 79% in week 12. A model frozen at week 9 stayed between 12% and 29%.
 - **Rings:** 8 of 8 caught with no false groups.
   - Burst rings were flagged 5–21 hours after their first fraud payment, by which time each burst was already over.
-  - Slow rings were flagged after 1.5–5 days, while still active. That let FinGuard catch 73 later fraud payments (₹2.6 lakh) the payment model alone would have allowed.
+  - Slow rings were flagged after 1.5–5 days, while still active. That let Finzen catch 73 later fraud payments (₹2.6 lakh) the payment model alone would have allowed.
 - **Drift alarm:** on 3 days after the first new-tactic fraud. It stays on, because slow rings keep getting past the payment model.
 
 ## What still doesn't work
@@ -78,16 +78,16 @@ This version fixes all five. It is then measured the way it would be used: setti
 ## How it is built
 
 ```
-synthetic payments + late fraud reports        finguard/generator.py
+synthetic payments + late fraud reports        finzen/generator.py
         │
-online features, one payment at a time         finguard/features.py
+online features, one payment at a time         finzen/features.py
         │                           │
 random forest, weekly retrain,      account graph every 6 h,
 held-back week → conformal bands    Louvain + split, group score
-finguard/model.py                   finguard/rings.py
+finzen/model.py                   finzen/rings.py
         │                           │
 missed-report drift alarm           money-based hold line
-finguard/drift.py                   finguard/costs.py
+finzen/drift.py                   finzen/costs.py
         └─────────────┬─────────────┘
                       │
         FastAPI + Server-Sent Events                api/main.py
@@ -96,8 +96,8 @@ finguard/drift.py                   finguard/costs.py
 ```
 
 ```
-fin-guard-ai/
-├── finguard/     core library: data, features, model, rings, drift, costs, reasons
+finzen/
+├── finzen/     core library: data, features, model, rings, drift, costs, reasons
 ├── pipeline/     the training run that writes artifacts/ and the five-dataset summary
 ├── artifacts/    trained weekly models, test stream and report (committed so the API starts without training)
 ├── api/          FastAPI service: live feed, rings, report, learning, what-if

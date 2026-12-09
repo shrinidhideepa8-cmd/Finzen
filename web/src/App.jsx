@@ -40,7 +40,7 @@ export default function App() {
             <path d="M16 5l9 3.5v6.2c0 5.6-3.8 10.4-9 12.3-5.2-1.9-9-6.7-9-12.3V8.5z" fill="none" stroke="#F6F8F5" strokeWidth="2.2" />
             <path d="M12 16.5l3 3 5.5-6" fill="none" stroke="#5FD39A" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          FinGuard
+          Finzen
         </a>
         <nav aria-label="Main">
           {TABS.map((t) => (
@@ -49,7 +49,7 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <a className="gh" href="https://github.com/shrinidhideepa8-cmd/fin-guard-ai">Source</a>
+        <a className="gh" href="https://github.com/shrinidhideepa8-cmd/finzen">Source</a>
       </header>
       <main className="main">
         {route.tab === 'live' && <Live onRing={(id) => go('rings', id)} onLearn={() => go('learning')} />}
