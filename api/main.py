@@ -1,7 +1,7 @@
-"""FinGuard API.
+"""Finzen API.
 
 A background loop replays the four test weeks as a live feed: every transaction
-goes through the SAME online feature code used in training (finguard.features)
+goes through the SAME online feature code used in training (finzen.features)
 and the model that was live that week, one at a time, in time order. The model
 is swapped at each week boundary for the one retrained on the reports that had
 arrived by then. Ring flags appear only once the ring had been detected, and the
@@ -29,9 +29,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from finguard import costs
-from finguard.explain import reasons
-from finguard.features import FEATURES, to_record
+from finzen import costs
+from finzen.explain import reasons
+from finzen.features import FEATURES, to_record
 
 ART = Path(__file__).resolve().parents[1] / "artifacts"
 SPEED = float(os.environ.get("FEED_INTERVAL_SECONDS", "0.7"))  # seconds between transactions
@@ -81,14 +81,14 @@ class LiveFeed:
 
     def score(self, row: dict) -> dict:
         self.model = self.models.get(int(row["week"]), self.model)
-        self.now = pd.Timestamp(row["timestamp"])
+        now = self.now = pd.Timestamp(row["timestamp"])
         f = self.state.process(to_record(row))
         X = pd.DataFrame([f], columns=FEATURES)
         risk = float(self.model.risk(X)[0])
         alert = risk >= self.model.threshold
         band = str(self.model.band([risk])[0])
         ring = self.ring_of.get(row["account_id"])
-        ring = ring[0] if ring and pd.Timestamp(ring[1]) <= self.now else None
+        ring = ring[0] if ring and pd.Timestamp(ring[1]) <= now else None
         why = reasons(f, self.reference, self.importance) if risk >= 0.15 else []
         fraud = bool(row["is_fraud"])
         s = self.stats
@@ -169,7 +169,7 @@ async def lifespan(_app: FastAPI):
     task.cancel()
 
 
-app = FastAPI(title="FinGuard AI", version="3.0.0", lifespan=lifespan)
+app = FastAPI(title="Finzen AI", version="3.0.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=_origins(), allow_methods=["GET", "POST"], allow_headers=["*"])
 
 
